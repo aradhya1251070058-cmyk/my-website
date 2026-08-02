@@ -1,0 +1,2069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Until Then</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500&family=Caveat:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+
+/* ============================================================
+   TOKENS
+   ============================================================ */
+:root{
+  --space-black:#05060a;
+  --space-blue:#0d1526;
+  --star-white:#f5f3ee;
+
+  --paper-cream:#f2ead9;
+  --paper-beige:#e8ddc4;
+  --paper-shadow:#d8cba8;
+
+  --ink-charcoal:#2b2620;
+  --ink-muted:#6b6252;
+
+  --gold:#c9a15f;
+  --gold-soft:#e2c88f;
+
+  --serif:'Cormorant Garamond', serif;
+  --sans:'Inter', sans-serif;
+  --script:'Caveat', cursive;
+
+  --ease-slow: cubic-bezier(.22,.61,.36,1);
+  --ease-soft: cubic-bezier(.4,0,.2,1);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--space-black);
+  color:var(--star-white);
+  font-family:var(--sans);
+  overflow-x:hidden;
+  width:100%;
+}
+::selection{background:var(--gold-soft);color:var(--ink-charcoal);}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; scroll-behavior:auto !important;}
+}
+
+button{font-family:var(--sans);cursor:pointer;border:none;background:none;}
+a{color:inherit;}
+
+/* ============================================================
+   PROGRESS BAR + RETURN TO SKY
+   ============================================================ */
+#progress-track{
+  position:fixed;
+  right:28px;
+  top:50%;
+  transform:translateY(-50%);
+  width:2px;
+  height:min(40vh,320px);
+  background:rgba(245,243,238,.12);
+  z-index:200;
+  border-radius:2px;
+  transition:opacity .6s var(--ease-soft), background .6s var(--ease-soft);
+}
+#progress-track.on-paper{background:rgba(43,38,32,.12);}
+#progress-fill{
+  width:100%;
+  height:0%;
+  background:var(--gold);
+  border-radius:2px;
+  transition:height .1s linear;
+}
+#progress-track{opacity:0;pointer-events:none;}
+#progress-track.visible{opacity:1;}
+
+#return-to-sky{
+  position:fixed;
+  bottom:32px;
+  right:28px;
+  z-index:200;
+  padding:10px 18px;
+  border:1px solid rgba(245,243,238,.35);
+  border-radius:999px;
+  color:var(--star-white);
+  font-size:.78rem;
+  letter-spacing:.06em;
+  background:rgba(5,6,10,.5);
+  backdrop-filter:blur(6px);
+  opacity:0;
+  transform:translateY(8px);
+  transition:opacity .6s var(--ease-soft), transform .6s var(--ease-soft), background .3s, border-color .3s;
+}
+#return-to-sky.visible{opacity:1;transform:translateY(0);}
+#return-to-sky:hover{background:rgba(5,6,10,.75);border-color:var(--gold);}
+#return-to-sky.on-paper{
+  color:var(--ink-charcoal);
+  border-color:rgba(43,38,32,.3);
+  background:rgba(242,234,217,.6);
+}
+#return-to-sky.on-paper:hover{background:rgba(242,234,217,.9);border-color:var(--gold);}
+
+@media (max-width:640px){
+  #progress-track{display:none;}
+  #return-to-sky{right:16px;bottom:16px;font-size:.72rem;padding:9px 14px;}
+}
+
+/* ============================================================
+   0. LOADING SCREEN
+   ============================================================ */
+#loader{
+  position:fixed;inset:0;
+  background:var(--space-black);
+  z-index:1000;
+  display:flex;align-items:center;justify-content:center;
+  transition:opacity 1.4s var(--ease-slow);
+}
+#loader canvas{position:absolute;inset:0;width:100%;height:100%;}
+#loader-text{
+  position:relative;
+  font-family:var(--serif);
+  font-style:italic;
+  font-weight:400;
+  font-size:clamp(1.1rem,2.4vw,1.6rem);
+  color:var(--star-white);
+  opacity:0;
+  letter-spacing:.02em;
+  transition:opacity 1.8s var(--ease-soft);
+  text-align:center;
+  padding:0 24px;
+}
+#loader-text.show{opacity:.85;}
+#loader.fade-out{opacity:0;pointer-events:none;}
+
+/* ============================================================
+   SECTION 1 — HERO
+   ============================================================ */
+.hero{
+  position:relative;
+  height:100vh;
+  width:100%;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:radial-gradient(ellipse at 50% 30%, var(--space-blue) 0%, var(--space-black) 70%);
+}
+#hero-canvas, #satellite-canvas{
+  position:absolute;inset:0;
+  width:100%;height:100%;
+}
+.hero .content{
+  position:relative;
+  z-index:5;
+  text-align:center;
+  padding:0 24px;
+  opacity:0;
+  transform:translateY(18px);
+  animation:heroIn 2.2s var(--ease-slow) .4s forwards;
+}
+@keyframes heroIn{to{opacity:1;transform:translateY(0);}}
+
+.hero h1{
+  font-family:var(--serif);
+  font-weight:500;
+  font-size:clamp(3rem,10vw,6.5rem);
+  letter-spacing:.02em;
+  color:var(--star-white);
+  text-shadow:0 0 40px rgba(226,200,143,.25);
+}
+.hero .subtitle{
+  margin-top:22px;
+  font-family:var(--serif);
+  font-style:italic;
+  font-weight:400;
+  font-size:clamp(1rem,2vw,1.35rem);
+  color:rgba(245,243,238,.75);
+  line-height:1.7;
+}
+.hero .subtitle span{display:block;color:var(--gold-soft);margin-top:4px;}
+
+.hero-buttons{
+  margin-top:52px;
+  display:flex;
+  gap:20px;
+  justify-content:center;
+  flex-wrap:wrap;
+}
+.btn-primary, .btn-ghost{
+  font-family:var(--sans);
+  font-size:.82rem;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  padding:14px 34px;
+  border-radius:999px;
+  transition:all .4s var(--ease-soft);
+}
+.btn-primary{
+  background:var(--gold);
+  color:var(--space-black);
+  font-weight:500;
+}
+.btn-primary:hover{background:var(--gold-soft);box-shadow:0 0 30px rgba(201,161,95,.4);transform:translateY(-2px);}
+.btn-ghost{
+  border:1px solid rgba(245,243,238,.3);
+  color:var(--star-white);
+}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold-soft);}
+.btn-ghost.active{border-color:var(--gold);color:var(--gold-soft);background:rgba(201,161,95,.1);}
+
+.scroll-cue{
+  position:absolute;
+  bottom:44px;left:50%;
+  transform:translateX(-50%);
+  z-index:5;
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  opacity:.5;
+  animation:cueFade 3s ease-in-out infinite;
+}
+@keyframes cueFade{0%,100%{opacity:.35;}50%{opacity:.75;}}
+.scroll-cue .line{width:1px;height:38px;background:linear-gradient(var(--star-white),transparent);}
+.scroll-cue span{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--star-white);}
+
+/* ============================================================
+   SECTION 2 — SCROLL TRANSITION (space -> paper)
+   ============================================================ */
+.transition-zone{
+  position:relative;
+  height:160vh;
+  background:linear-gradient(to bottom, var(--space-black) 0%, var(--space-blue) 25%, #3a3630 55%, var(--paper-beige) 78%, var(--paper-cream) 100%);
+}
+#transition-canvas{
+  position:sticky;
+  top:0;
+  width:100%;
+  height:100vh;
+  display:block;
+}
+
+/* ============================================================
+   PAPER WORLD — shared
+   ============================================================ */
+.paper-section{
+  background:var(--paper-cream);
+  color:var(--ink-charcoal);
+  position:relative;
+  width:100%;
+}
+.paper-texture::before{
+  content:'';
+  position:absolute;inset:0;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(0,0,0,.015) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(0,0,0,.015) 0%, transparent 50%);
+  pointer-events:none;
+}
+
+/* ============================================================
+   SECTION 3 — THE BEGINNING
+   ============================================================ */
+.beginning{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:120px 24px;
+  position:relative;
+}
+.beginning-inner{
+  max-width:640px;
+  text-align:center;
+  opacity:0;
+  transform:translateY(30px);
+  transition:opacity 1.4s var(--ease-slow), transform 1.4s var(--ease-slow);
+}
+.beginning-inner.in-view{opacity:1;transform:translateY(0);}
+.beginning h2{
+  font-family:var(--serif);
+  font-weight:500;
+  font-size:clamp(2.2rem,5vw,3.4rem);
+  margin-bottom:32px;
+}
+.beginning p{
+  font-family:var(--serif);
+  font-size:clamp(1.1rem,1.6vw,1.3rem);
+  line-height:2;
+  color:var(--ink-muted);
+}
+.ink-sketch{
+  position:absolute;
+  width:90px;height:90px;
+  opacity:.55;
+}
+.ink-sketch.top-right{top:8%;right:8%;transform:rotate(8deg);}
+.ink-sketch.bottom-left{bottom:10%;left:6%;transform:rotate(-6deg);}
+
+/* ============================================================
+   SECTION 4 — TIMELINE
+   ============================================================ */
+.timeline-section{
+  padding:140px 24px 160px;
+  position:relative;
+}
+.timeline-line{
+  position:absolute;
+  left:50%;
+  top:0;
+  bottom:0;
+  width:1px;
+  background:linear-gradient(to bottom, transparent, var(--gold) 8%, var(--gold) 92%, transparent);
+  transform:translateX(-50%);
+}
+.timeline-node{
+  position:relative;
+  max-width:1000px;
+  margin:0 auto 160px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:60px;
+  align-items:center;
+}
+.timeline-node:last-child{margin-bottom:0;}
+.timeline-node:nth-child(even) .tl-year{order:2;text-align:left;}
+.timeline-node:nth-child(even) .tl-memory{order:1;text-align:right;}
+.timeline-node:nth-child(odd) .tl-year{text-align:right;}
+.timeline-node:nth-child(odd) .tl-memory{text-align:left;}
+
+.tl-year{
+  font-family:var(--serif);
+  font-weight:600;
+  font-size:clamp(3rem,6vw,4.5rem);
+  color:var(--gold);
+  opacity:0;
+  transform:translateX(-24px);
+  transition:opacity 1.2s var(--ease-slow), transform 1.2s var(--ease-slow);
+}
+.timeline-node:nth-child(even) .tl-year{transform:translateX(24px);}
+.timeline-node.in-view .tl-year{opacity:1;transform:translateX(0);}
+
+.tl-memory{
+  opacity:0;
+  transform:translateY(20px);
+  transition:opacity 1.2s var(--ease-slow) .15s, transform 1.2s var(--ease-slow) .15s;
+}
+.timeline-node.in-view .tl-memory{opacity:1;transform:translateY(0);}
+.tl-memory h3{
+  font-family:var(--serif);
+  font-weight:500;
+  font-size:1.6rem;
+  margin-bottom:10px;
+}
+.tl-memory p{
+  font-size:.98rem;
+  line-height:1.85;
+  color:var(--ink-muted);
+}
+.tl-dot{
+  position:absolute;
+  left:50%;top:50%;
+  transform:translate(-50%,-50%) scale(0);
+  width:11px;height:11px;
+  border-radius:50%;
+  background:var(--gold);
+  box-shadow:0 0 0 4px var(--paper-cream), 0 0 0 5px rgba(201,161,95,.3);
+  transition:transform .8s var(--ease-slow) .3s;
+}
+.timeline-node.in-view .tl-dot{transform:translate(-50%,-50%) scale(1);}
+
+@media (max-width:720px){
+  .timeline-line{left:20px;}
+  .timeline-node{grid-template-columns:1fr;gap:14px;padding-left:48px;margin-bottom:90px;}
+  .timeline-node:nth-child(even) .tl-year,
+  .timeline-node:nth-child(odd) .tl-year{text-align:left;transform:translateX(0);}
+  .timeline-node:nth-child(even) .tl-memory,
+  .timeline-node:nth-child(odd) .tl-memory{text-align:left;}
+  .tl-dot{left:20px;}
+}
+
+/* ============================================================
+   SECTION 5 — CHAPTERS
+   ============================================================ */
+.chapters-section{
+  padding:140px 24px;
+  background:var(--paper-beige);
+  text-align:center;
+}
+.chapters-eyebrow{
+  font-size:.78rem;
+  letter-spacing:.25em;
+  text-transform:uppercase;
+  color:var(--ink-muted);
+  margin-bottom:70px;
+}
+.chapter-item{
+  max-width:560px;
+  margin:0 auto 90px;
+  opacity:0;
+  transform:translateY(24px) scale(.97);
+  transition:opacity 1.1s var(--ease-slow), transform 1.1s var(--ease-slow);
+}
+.chapter-item.in-view{opacity:1;transform:translateY(0) scale(1);}
+.chapter-item:last-child{margin-bottom:0;}
+.chapter-label{
+  font-family:var(--serif);
+  font-style:italic;
+  font-size:1.05rem;
+  color:var(--gold);
+  margin-bottom:14px;
+}
+.chapter-title{
+  font-family:var(--serif);
+  font-weight:600;
+  font-size:clamp(2rem,4vw,2.8rem);
+}
+.chapter-connector{
+  width:1px;height:60px;
+  background:linear-gradient(var(--gold),transparent);
+  margin:0 auto 90px;
+  opacity:.5;
+}
+
+/* ============================================================
+   SECTION 6 — MEMORY GALLERY (polaroids)
+   ============================================================ */
+.gallery-section{
+  padding:140px 24px 160px;
+  position:relative;
+}
+.gallery-heading{
+  text-align:center;
+  font-family:var(--serif);
+  font-weight:500;
+  font-size:clamp(2rem,4vw,2.8rem);
+  margin-bottom:90px;
+}
+.polaroid-field{
+  max-width:1100px;
+  margin:0 auto;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:50px 30px;
+  padding:0 10px;
+}
+.polaroid{
+  background:#fff;
+  padding:16px 16px 46px;
+  box-shadow:0 10px 30px rgba(43,38,32,.15), 0 2px 6px rgba(43,38,32,.1);
+  cursor:pointer;
+  opacity:0;
+  transform:translateY(30px) rotate(var(--r,0deg));
+  transition:opacity 1s var(--ease-slow), transform 1s var(--ease-slow), box-shadow .35s var(--ease-soft);
+}
+.polaroid.in-view{opacity:1;transform:translateY(0) rotate(var(--r,0deg));}
+.polaroid:hover{
+  transform:translateY(-8px) rotate(0deg) scale(1.04);
+  box-shadow:0 20px 45px rgba(43,38,32,.25);
+  z-index:5;
+}
+.polaroid-photo{
+  width:100%;
+  aspect-ratio:1/1;
+  background:linear-gradient(135deg,#dcd3ba,#c7bc9c);
+  display:flex;align-items:center;justify-content:center;
+  font-size:2rem;
+}
+.polaroid-caption{
+  font-family:var(--script);
+  font-size:1.15rem;
+  text-align:center;
+  margin-top:14px;
+  color:var(--ink-charcoal);
+}
+.polaroid:nth-child(3n+1){--r:-4deg;}
+.polaroid:nth-child(3n+2){--r:3deg;margin-top:36px;}
+.polaroid:nth-child(3n+3){--r:-2deg;}
+
+@media (max-width:800px){
+  .polaroid-field{grid-template-columns:repeat(2,1fr);}
+  .polaroid:nth-child(3n+2){margin-top:0;}
+}
+@media (max-width:520px){
+  .polaroid-field{grid-template-columns:1fr;max-width:320px;}
+}
+
+/* Lightbox */
+#lightbox{
+  position:fixed;inset:0;
+  background:rgba(20,17,12,.85);
+  backdrop-filter:blur(8px);
+  z-index:500;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;
+  transition:opacity .5s var(--ease-soft);
+  padding:24px;
+}
+#lightbox.open{opacity:1;pointer-events:auto;}
+#lightbox .polaroid{
+  max-width:420px;
+  width:100%;
+  transform:scale(.9);
+  transition:transform .5s var(--ease-slow);
+  opacity:1;
+  cursor:default;
+}
+#lightbox.open .polaroid{transform:scale(1);}
+#lightbox-close{
+  position:absolute;top:28px;right:32px;
+  color:var(--star-white);
+  font-size:1.6rem;
+  font-family:var(--serif);
+}
+
+/* ============================================================
+   SECTION 7 — LETTERS
+   ============================================================ */
+.letters-section{
+  background:var(--paper-beige);
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:140px 24px;
+  position:relative;
+}
+.letters-heading{
+  font-family:var(--serif);
+  font-weight:500;
+  font-style:italic;
+  font-size:clamp(1.8rem,3.6vw,2.4rem);
+  margin-bottom:60px;
+  color:var(--ink-muted);
+  opacity:0;
+  transform:translateY(16px);
+  transition:opacity 1s var(--ease-slow),transform 1s var(--ease-slow);
+}
+.letters-heading.in-view{opacity:1;transform:translateY(0);}
+
+.envelope-wrap{
+  perspective:1400px;
+  width:min(420px,86vw);
+  opacity:0;
+  transform:translateY(24px);
+  transition:opacity 1.1s var(--ease-slow) .1s, transform 1.1s var(--ease-slow) .1s;
+}
+.envelope-wrap.in-view{opacity:1;transform:translateY(0);}
+
+.envelope{
+  position:relative;
+  width:100%;
+  aspect-ratio:16/10.5;
+  cursor:pointer;
+}
+.env-back{
+  position:absolute;inset:0;
+  background:var(--paper-shadow);
+  box-shadow:0 20px 50px rgba(43,38,32,.25);
+}
+.env-flap{
+  position:absolute;
+  top:0;left:0;right:0;
+  height:52%;
+  background:var(--gold-soft);
+  clip-path:polygon(0 0,100% 0,50% 100%);
+  transform-origin:top;
+  transition:transform 1s var(--ease-slow);
+  z-index:3;
+}
+.envelope.open .env-flap{transform:rotateX(180deg);}
+.env-seal{
+  position:absolute;
+  top:38%;left:50%;
+  transform:translate(-50%,-50%);
+  width:44px;height:44px;
+  border-radius:50%;
+  background:var(--gold);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--serif);
+  font-style:italic;
+  color:var(--paper-cream);
+  font-size:1.1rem;
+  box-shadow:0 4px 10px rgba(43,38,32,.3);
+  z-index:4;
+  transition:opacity .4s;
+}
+.envelope.open .env-seal{opacity:0;pointer-events:none;}
+.env-hint{
+  position:absolute;
+  bottom:-40px;left:0;right:0;
+  text-align:center;
+  font-size:.78rem;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  color:var(--ink-muted);
+  opacity:.7;
+}
+.envelope.open + .env-hint{opacity:0;}
+
+.letter-paper{
+  position:relative;
+  width:min(560px,90vw);
+  min-height:420px;
+  background:var(--paper-cream);
+  margin-top:40px;
+  padding:60px 50px;
+  box-shadow:0 25px 60px rgba(43,38,32,.3);
+  opacity:0;
+  transform:translateY(40px) scale(.96);
+  transition:opacity 1s var(--ease-slow), transform 1s var(--ease-slow);
+  pointer-events:none;
+}
+.letter-paper.visible{opacity:1;transform:translateY(0) scale(1);pointer-events:auto;}
+.letter-title{
+  font-family:var(--serif);
+  font-weight:600;
+  font-size:1.7rem;
+  margin-bottom:24px;
+  text-align:center;
+  color:var(--ink-charcoal);
+}
+.letter-body{
+  font-family:var(--script);
+  font-size:1.35rem;
+  line-height:2;
+  color:var(--ink-charcoal);
+}
+.letter-body .word{
+  opacity:0;
+  filter:blur(2px);
+  display:inline-block;
+  transition:opacity .4s, filter .4s;
+}
+.letter-body .word.shown{opacity:1;filter:blur(0);}
+
+.letter-nav{
+  margin-top:36px;
+  display:flex;
+  gap:40px;
+  align-items:center;
+  opacity:0;
+  transition:opacity .6s var(--ease-soft);
+}
+.letter-nav.visible{opacity:1;}
+.letter-nav button{
+  font-size:.82rem;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  color:var(--ink-muted);
+  transition:color .3s;
+  display:flex;align-items:center;gap:8px;
+}
+.letter-nav button:hover{color:var(--gold);}
+.letter-nav button:disabled{opacity:.25;pointer-events:none;}
+.letter-progress{
+  font-family:var(--serif);
+  font-style:italic;
+  color:var(--ink-muted);
+  font-size:.9rem;
+}
+
+/* ============================================================
+   SECTION 8 — LITTLE THINGS
+   ============================================================ */
+.little-things-section{
+  padding:140px 24px 160px;
+  text-align:center;
+}
+.lt-heading{
+  font-family:var(--serif);
+  font-weight:500;
+  font-size:clamp(2rem,4vw,2.6rem);
+  margin-bottom:16px;
+}
+.lt-sub{
+  font-family:var(--serif);
+  font-style:italic;
+  color:var(--ink-muted);
+  margin-bottom:80px;
+}
+.lt-grid{
+  max-width:720px;
+  margin:0 auto;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:24px;
+}
+.lt-icon{
+  aspect-ratio:1;
+  background:#fff;
+  border-radius:20px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:2.2rem;
+  box-shadow:0 8px 24px rgba(43,38,32,.1);
+  cursor:pointer;
+  opacity:0;
+  transform:translateY(20px) scale(.9);
+  transition:opacity .8s var(--ease-slow), transform .8s var(--ease-slow), box-shadow .3s, background .3s;
+  animation:iconFloat 5s ease-in-out infinite;
+}
+.lt-icon.in-view{opacity:1;transform:translateY(0) scale(1);}
+.lt-icon:nth-child(2n){animation-delay:.5s;}
+.lt-icon:nth-child(3n){animation-delay:1s;}
+@keyframes iconFloat{0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-8px) scale(1);}}
+.lt-icon:hover{background:var(--gold-soft);box-shadow:0 12px 30px rgba(201,161,95,.35);}
+
+@media (max-width:520px){.lt-grid{grid-template-columns:repeat(2,1fr);max-width:280px;}}
+
+#lt-modal{
+  position:fixed;inset:0;
+  background:rgba(20,17,12,.75);
+  backdrop-filter:blur(6px);
+  z-index:500;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;
+  transition:opacity .45s var(--ease-soft);
+  padding:24px;
+}
+#lt-modal.open{opacity:1;pointer-events:auto;}
+.lt-modal-card{
+  background:var(--paper-cream);
+  padding:50px 44px;
+  max-width:380px;
+  text-align:center;
+  box-shadow:0 30px 60px rgba(0,0,0,.4);
+  transform:scale(.92);
+  transition:transform .45s var(--ease-slow);
+}
+#lt-modal.open .lt-modal-card{transform:scale(1);}
+.lt-modal-icon{font-size:2rem;margin-bottom:20px;}
+.lt-modal-text{
+  font-family:var(--script);
+  font-size:1.4rem;
+  line-height:1.8;
+  color:var(--ink-charcoal);
+}
+
+/* ============================================================
+   SECTION 9 — NIGHT SKY
+   ============================================================ */
+.night-section{
+  position:relative;
+  min-height:100vh;
+  background:radial-gradient(ellipse at 50% 40%, var(--space-blue) 0%, var(--space-black) 75%);
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+#night-canvas{position:absolute;inset:0;width:100%;height:100%;}
+.night-heading{
+  position:relative;z-index:5;
+  text-align:center;
+  font-family:var(--serif);
+  font-style:italic;
+  font-size:clamp(1.3rem,2.6vw,1.7rem);
+  color:rgba(245,243,238,.65);
+  padding:0 24px;
+  opacity:0;
+  transition:opacity 1.5s var(--ease-soft);
+}
+.night-heading.in-view{opacity:1;}
+
+.night-memory-card{
+  position:fixed;
+  top:50%;left:50%;
+  transform:translate(-50%,-50%) scale(.3);
+  width:min(420px,86vw);
+  background:var(--paper-cream);
+  color:var(--ink-charcoal);
+  padding:44px 40px;
+  box-shadow:0 30px 70px rgba(0,0,0,.5);
+  z-index:600;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .7s var(--ease-slow), transform .7s var(--ease-slow);
+  text-align:center;
+}
+.night-memory-card.open{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto;}
+.night-memory-card h4{font-family:var(--serif);font-weight:600;font-size:1.4rem;margin-bottom:16px;}
+.night-memory-card p{font-size:.98rem;line-height:1.8;color:var(--ink-muted);}
+.night-card-close{
+  position:absolute;top:16px;right:20px;
+  font-size:1.3rem;color:var(--ink-muted);
+}
+
+/* ============================================================
+   SECTION 10 — THE GARDEN
+   ============================================================ */
+.garden-section{
+  position:relative;
+  height:280vh;
+  background:linear-gradient(to bottom, var(--paper-cream), var(--paper-beige));
+}
+.garden-sticky{
+  position:sticky;
+  top:0;
+  height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+}
+#garden-svg{
+  width:min(70vh,90vw);
+  height:min(70vh,90vw);
+}
+.garden-caption{
+  position:absolute;
+  bottom:10%;left:50%;
+  transform:translateX(-50%);
+  font-family:var(--serif);
+  font-style:italic;
+  font-size:clamp(1.2rem,2.6vw,1.6rem);
+  color:var(--ink-charcoal);
+  text-align:center;
+  opacity:0;
+  transition:opacity 1.2s var(--ease-slow);
+  width:90%;
+}
+.garden-caption.show{opacity:1;}
+
+/* ============================================================
+   SECTION 11 — THINGS YOU NEVER KNEW
+   ============================================================ */
+.notes-section{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:var(--paper-cream);
+  position:relative;
+  padding:80px 24px;
+}
+.notes-stage{
+  position:relative;
+  width:min(600px,90vw);
+  height:200px;
+  display:flex;align-items:center;justify-content:center;
+}
+.note{
+  position:absolute;
+  text-align:center;
+  font-family:var(--serif);
+  font-style:italic;
+  font-size:clamp(1.3rem,3vw,1.8rem);
+  color:var(--ink-charcoal);
+  opacity:0;
+  transition:opacity 1.4s var(--ease-soft);
+  padding:0 20px;
+}
+.note.show{opacity:1;}
+.note-divider{
+  position:absolute;
+  bottom:-30px;left:50%;
+  transform:translateX(-50%);
+  width:60px;height:1px;
+  background:var(--gold);
+  opacity:0;
+  transition:opacity 1s;
+}
+.note.show .note-divider{opacity:.6;}
+
+/* ============================================================
+   SECTION 12 — UNTIL THEN (final section)
+   ============================================================ */
+.final-section{
+  min-height:100vh;
+  background:#fff;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:24px;
+  position:relative;
+}
+.final-line{
+  font-family:var(--serif);
+  font-size:clamp(1.4rem,3.4vw,2.1rem);
+  color:var(--ink-charcoal);
+  margin-bottom:34px;
+  opacity:0;
+  transition:opacity 1.8s var(--ease-soft);
+}
+.final-line.show{opacity:1;}
+.final-word{
+  font-family:var(--serif);
+  font-weight:600;
+  font-size:clamp(2.6rem,7vw,4.5rem);
+  color:var(--ink-charcoal);
+  margin-top:20px;
+  opacity:0;
+  transition:opacity 2.4s var(--ease-soft);
+  letter-spacing:.02em;
+}
+.final-word.show{opacity:1;}
+
+.final-cursor{
+  margin-top:60px;
+  font-family:var(--serif);
+  font-size:1.6rem;
+  color:var(--ink-charcoal);
+  opacity:0;
+  transition:opacity 1.5s;
+  cursor:pointer;
+  background:none;
+}
+.final-cursor.show{opacity:1;}
+.final-cursor .bar{
+  display:inline-block;
+  width:2px;height:1.4rem;
+  background:var(--ink-charcoal);
+  vertical-align:middle;
+  animation:blink 1.1s step-end infinite;
+}
+@keyframes blink{0%,49%{opacity:1;}50%,100%{opacity:0;}}
+
+.hidden-line{
+  font-family:var(--script);
+  font-size:1.6rem;
+  color:var(--ink-muted);
+  margin-top:28px;
+  opacity:0;
+  max-width:480px;
+  transition:opacity 1.6s var(--ease-soft);
+}
+.hidden-line.show{opacity:1;}
+.hidden-line.emphasis{
+  font-family:var(--serif);
+  font-style:normal;
+  font-weight:600;
+  font-size:clamp(1.7rem,3.6vw,2.3rem);
+  color:var(--ink-charcoal);
+  margin-top:36px;
+}
+#final-lines-pre, #final-lines-post{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+
+/* Ambience panel */
+#ambience-panel{
+  position:fixed;
+  top:28px;right:28px;
+  z-index:300;
+  background:rgba(13,21,38,.7);
+  backdrop-filter:blur(10px);
+  border:1px solid rgba(245,243,238,.15);
+  border-radius:14px;
+  padding:16px;
+  opacity:0;
+  transform:translateY(-8px);
+  pointer-events:none;
+  transition:opacity .4s var(--ease-soft), transform .4s var(--ease-soft);
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+#ambience-panel.open{opacity:1;transform:translateY(0);pointer-events:auto;}
+#ambience-panel button{
+  font-size:.78rem;
+  letter-spacing:.05em;
+  color:var(--star-white);
+  padding:8px 14px;
+  border-radius:8px;
+  text-align:left;
+  transition:background .25s;
+}
+#ambience-panel button:hover{background:rgba(245,243,238,.1);}
+#ambience-panel button.active{background:rgba(201,161,95,.25);color:var(--gold-soft);}
+
+@media (max-width:640px){
+  #ambience-panel{top:auto;bottom:80px;right:16px;}
+}
+
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     LOADER
+     ============================================================ -->
+<div id="loader">
+  <canvas id="loader-canvas"></canvas>
+  <div id="loader-text">Every story deserves a beginning...</div>
+</div>
+
+<!-- Progress + return to sky (global) -->
+<div id="progress-track"><div id="progress-fill"></div></div>
+<button id="return-to-sky">↑ Return to Sky</button>
+<div id="ambience-panel">
+  <button data-audio="silence" class="active">Silence</button>
+  <button data-audio="piano">Soft Piano</button>
+  <button data-audio="rain">Rain</button>
+  <button data-audio="night">Night Ambience</button>
+</div>
+
+<!-- ============================================================
+     1. HERO
+     ============================================================ -->
+<section class="hero" id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <canvas id="satellite-canvas"></canvas>
+  <div class="overlay"></div>
+  <div class="content">
+    <h1>Until Then</h1>
+    <p class="subtitle">
+      There are promises that aren't spoken.
+      <span>Only lived.</span>
+    </p>
+    <div class="hero-buttons">
+      <button class="btn-primary" id="beginBtn">Begin</button>
+      <button class="btn-ghost" id="ambienceBtn">Enable Ambience</button>
+    </div>
+  </div>
+  <div class="scroll-cue"><div class="line"></div><span>Scroll</span></div>
+</section>
+
+<!-- ============================================================
+     2. SCROLL TRANSITION
+     ============================================================ -->
+<div class="transition-zone" id="transition-zone">
+  <canvas id="transition-canvas"></canvas>
+</div>
+
+<!-- ============================================================
+     3. THE BEGINNING
+     ============================================================ -->
+<section class="paper-section paper-texture beginning">
+  <svg class="ink-sketch top-right" viewBox="0 0 100 100" fill="none" stroke="#2b2620" stroke-width="1.2">
+    <path d="M50 20 C 55 30, 65 30, 65 40 C 65 50, 55 55, 50 65 C 45 55, 35 50, 35 40 C 35 30, 45 30, 50 20 Z"/>
+    <path d="M50 65 L50 85" stroke-width="1"/>
+  </svg>
+  <div class="beginning-inner" id="beginning-inner">
+    <h2>Every story has a beginning.</h2>
+    <p>The greatest ones almost always begin quietly. Not with destiny announcing itself. Just one conversation that didn't feel like it needed to end, on a day that had no idea it would become the first page of something.</p>
+  </div>
+  <svg class="ink-sketch bottom-left" viewBox="0 0 100 100" fill="none" stroke="#2b2620" stroke-width="1">
+    <circle cx="50" cy="50" r="30" stroke-dasharray="3 4"/>
+  </svg>
+</section>
+
+<!-- ============================================================
+     4. TIMELINE
+     ============================================================ -->
+<section class="paper-section timeline-section">
+  <div class="timeline-line"></div>
+
+  <div class="timeline-node">
+    <div class="tl-dot"></div>
+    <div class="tl-year">Strangers</div>
+    <div class="tl-memory">
+      <h3>Before I knew your name</h3>
+      <p>Two people who hadn't yet found a reason to remember each other. It never stays that way for long, when it isn't meant to.</p>
+    </div>
+  </div>
+
+  <div class="timeline-node">
+    <div class="tl-dot"></div>
+    <div class="tl-year">Home</div>
+    <div class="tl-memory">
+      <h3>Where I stopped needing anywhere else</h3>
+      <p>Somewhere between the ordinary days, you became the place I came back to. Not a person I saw. A person I lived around.</p>
+    </div>
+  </div>
+
+  <div class="timeline-node">
+    <div class="tl-dot"></div>
+    <div class="tl-year">Distance</div>
+    <div class="tl-memory">
+      <h3>What life asked of us</h3>
+      <p>Not because the love ran out. Because some wounds need room that even love can't fill from the outside. I understood that, even when it was hard to.</p>
+    </div>
+  </div>
+
+  <div class="timeline-node">
+    <div class="tl-dot"></div>
+    <div class="tl-year">Growth</div>
+    <div class="tl-memory">
+      <h3>What I'm doing with the space</h3>
+      <p>Not waiting the way waiting used to mean — standing still, watching a door. Living. Becoming someone I'd be glad to run into.</p>
+    </div>
+  </div>
+
+  <div class="timeline-node">
+    <div class="tl-dot"></div>
+    <div class="tl-year">Until Then</div>
+    <div class="tl-memory">
+      <h3>Where I am now</h3>
+      <p>No countdown. No conditions. Just a life being lived honestly, with a little room left in it — in case the timing is ever kind.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     5. CHAPTERS
+     ============================================================ -->
+<section class="paper-section chapters-section">
+  <div class="chapters-eyebrow">Instead of years, chapters</div>
+
+  <div class="chapter-item">
+    <div class="chapter-label">Chapter One</div>
+    <div class="chapter-title">The First Hello</div>
+  </div>
+  <div class="chapter-connector"></div>
+
+  <div class="chapter-item">
+    <div class="chapter-label">Chapter Two</div>
+    <div class="chapter-title">The Haunted House</div>
+  </div>
+  <div class="chapter-connector"></div>
+
+  <div class="chapter-item">
+    <div class="chapter-label">Chapter Three</div>
+    <div class="chapter-title">Two Minutes, Before the Bus</div>
+  </div>
+  <div class="chapter-connector"></div>
+
+  <div class="chapter-item">
+    <div class="chapter-label">Chapter Four</div>
+    <div class="chapter-title">CSMT — The Hug Neither of Us Wanted to End</div>
+  </div>
+  <div class="chapter-connector"></div>
+
+  <div class="chapter-item">
+    <div class="chapter-label">Chapter Five</div>
+    <div class="chapter-title">126 Photographs, Renamed by Hand</div>
+  </div>
+  <div class="chapter-connector"></div>
+
+  <div class="chapter-item">
+    <div class="chapter-label">Chapter Six</div>
+    <div class="chapter-title">Learning Goodbye</div>
+  </div>
+  <div class="chapter-connector"></div>
+
+  <div class="chapter-item">
+    <div class="chapter-label">Chapter Seven</div>
+    <div class="chapter-title">Learning Myself</div>
+  </div>
+  <div class="chapter-connector"></div>
+
+  <div class="chapter-item">
+    <div class="chapter-label">Chapter Eight</div>
+    <div class="chapter-title">Still Looking at the Same Sky</div>
+  </div>
+</section>
+
+<!-- ============================================================
+     6. MEMORY GALLERY
+     ============================================================ -->
+<section class="paper-section gallery-section">
+  <h2 class="gallery-heading">A few moments, kept</h2>
+  <div class="polaroid-field" id="polaroid-field">
+    <!-- populated / animated via JS observer, static markup below -->
+    <div class="polaroid" data-caption="I still remember how tightly you held my hand in there, certain something was about to jump out">
+      <div class="polaroid-photo">✺</div>
+      <div class="polaroid-caption">I still remember how tightly you held my hand in there</div>
+    </div>
+    <div class="polaroid" data-caption="you travelled just to give me two minutes before the bus left">
+      <div class="polaroid-photo">🚌</div>
+      <div class="polaroid-caption">two minutes, and you came anyway</div>
+    </div>
+    <div class="polaroid" data-caption="I never told you this one was my favorite">
+      <div class="polaroid-photo">🌧</div>
+      <div class="polaroid-caption">I never told you this one was my favorite</div>
+    </div>
+    <div class="polaroid" data-caption="the hug at CSMT that neither of us wanted to be the one to end">
+      <div class="polaroid-photo">🚆</div>
+      <div class="polaroid-caption">neither of us wanted to be the one to end it</div>
+    </div>
+    <div class="polaroid" data-caption="one of 126, each one renamed by hand">
+      <div class="polaroid-photo">☕</div>
+      <div class="polaroid-caption">one of one hundred and twenty-six</div>
+    </div>
+    <div class="polaroid" data-caption="you looked happier than you knew, that day">
+      <div class="polaroid-photo">⭐</div>
+      <div class="polaroid-caption">happier than you knew, I think</div>
+    </div>
+  </div>
+</section>
+
+<div id="lightbox">
+  <span id="lightbox-close">✕</span>
+  <div class="polaroid" id="lightbox-polaroid">
+    <div class="polaroid-photo" id="lightbox-photo"></div>
+    <div class="polaroid-caption" id="lightbox-caption"></div>
+  </div>
+</div>
+
+<!-- ============================================================
+     7. LETTERS
+     ============================================================ -->
+<section class="paper-section letters-section">
+  <h2 class="letters-heading">Some things are easier to say in ink</h2>
+
+  <div class="envelope-wrap" id="envelope-wrap">
+    <div class="envelope" id="envelope">
+      <div class="env-back"></div>
+      <div class="env-flap"></div>
+      <div class="env-seal">U</div>
+    </div>
+    <div class="env-hint" id="env-hint">Click to open</div>
+  </div>
+
+  <div class="letter-paper" id="letter-paper">
+    <div class="letter-title" id="letter-title"></div>
+    <div class="letter-body" id="letter-body"></div>
+  </div>
+
+  <div class="letter-nav" id="letter-nav">
+    <button id="letter-prev">← Previous</button>
+    <span class="letter-progress" id="letter-progress"></span>
+    <button id="letter-next">Next →</button>
+  </div>
+</section>
+
+<!-- ============================================================
+     8. LITTLE THINGS
+     ============================================================ -->
+<section class="paper-section little-things-section">
+  <h2 class="lt-heading">The little things</h2>
+  <p class="lt-sub">Small, quiet, easy to miss — kept anyway</p>
+  <div class="lt-grid" id="lt-grid">
+    <div class="lt-icon" data-text="I still look for satellites before I sleep. Old habits don't need a reason to stay.">⭐</div>
+    <div class="lt-icon" data-text="I still slow down whenever I pass a haunted house, and I still don't know if that's funny or not.">🌧</div>
+    <div class="lt-icon" data-text="Every CSMT announcement makes me think of one hug, and how neither of us hurried it.">🚆</div>
+    <div class="lt-icon" data-text="I still think of you every time I rename a photo file. A hundred and twenty-six taught me that habit.">🌼</div>
+    <div class="lt-icon" data-text="Conversations still feel longer and better over tea. I think you taught me that without meaning to.">☕</div>
+    <div class="lt-icon" data-text="I still remember exactly which bench you stood near, waiting for a bus that only gave us two minutes.">🚌</div>
+  </div>
+</section>
+
+<div id="lt-modal">
+  <div class="lt-modal-card">
+    <div class="lt-modal-icon" id="lt-modal-icon"></div>
+    <div class="lt-modal-text" id="lt-modal-text"></div>
+  </div>
+</div>
+
+<!-- ============================================================
+     9. NIGHT SKY
+     ============================================================ -->
+<section class="night-section" id="night-section">
+  <canvas id="night-canvas"></canvas>
+  <div class="night-heading" id="night-heading">Move slowly. The sky notices.</div>
+</section>
+
+<div class="night-memory-card" id="night-memory-card">
+  <span class="night-card-close" id="night-card-close">✕</span>
+  <h4 id="night-card-title"></h4>
+  <p id="night-card-text"></p>
+</div>
+
+<!-- ============================================================
+     10. THE GARDEN
+     ============================================================ -->
+<section class="garden-section" id="garden-section">
+  <div class="garden-sticky">
+    <svg id="garden-svg" viewBox="0 0 400 400"></svg>
+    <div class="garden-caption" id="garden-caption">Love didn't die. It grew roots.</div>
+  </div>
+</section>
+
+<!-- ============================================================
+     11. THINGS YOU NEVER KNEW
+     ============================================================ -->
+<section class="paper-section notes-section">
+  <div class="notes-stage" id="notes-stage">
+    <div class="note" data-note="0">I still smile when someone says your name.<div class="note-divider"></div></div>
+    <div class="note" data-note="1">I hope life has been kinder to you lately.<div class="note-divider"></div></div>
+    <div class="note" data-note="2">I hope you're becoming who you wanted to be.<div class="note-divider"></div></div>
+    <div class="note" data-note="3">I am trying to, too.<div class="note-divider"></div></div>
+    <div class="note" data-note="4">I still believe timing matters more than people give it credit for.<div class="note-divider"></div></div>
+    <div class="note" data-note="5">We met once. Maybe life writes another chapter. Maybe it doesn't.<div class="note-divider"></div></div>
+    <div class="note" data-note="6">Either way, I'm glad this one happened.<div class="note-divider"></div></div>
+  </div>
+</section>
+
+<!-- ============================================================
+     12. UNTIL THEN — final section
+     ============================================================ -->
+<section class="final-section" id="final-section">
+  <div id="final-lines-pre"></div>
+  <button class="final-cursor" id="final-cursor"><span class="bar"></span></button>
+  <div id="final-lines-post"></div>
+</section>
+
+<script>
+/* ============================================================
+   UTILITIES
+   ============================================================ */
+const $ = (s,ctx=document)=>ctx.querySelector(s);
+const $$ = (s,ctx=document)=>Array.from(ctx.querySelectorAll(s));
+const clamp = (v,min,max)=>Math.max(min,Math.min(max,v));
+const lerp = (a,b,t)=>a+(b-a)*t;
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ============================================================
+   0. LOADER — starfield + constellation lines + text
+   ============================================================ */
+(function loader(){
+  const canvas = $('#loader-canvas');
+  const ctx = canvas.getContext('2d');
+  let w,h;
+  function size(){ w=canvas.width=innerWidth; h=canvas.height=innerHeight; }
+  size();
+
+  const stars = Array.from({length:70},()=>({
+    x:Math.random()*w, y:Math.random()*h,
+    r:Math.random()*1.4+.3,
+    born:Math.random()*2000
+  }));
+
+  let start=null;
+  function frame(ts){
+    if(!start) start=ts;
+    const t = ts-start;
+    ctx.clearRect(0,0,w,h);
+    stars.forEach(s=>{
+      const age = t-s.born;
+      if(age<0) return;
+      const a = clamp(age/900,0,1);
+      ctx.beginPath();
+      ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      ctx.fillStyle = `rgba(245,243,238,${a*0.9})`;
+      ctx.fill();
+    });
+    // constellation lines connecting nearby stars once appeared
+    if(t>1200){
+      const visible = stars.filter(s=>t-s.born>0);
+      ctx.strokeStyle='rgba(201,161,95,0.25)';
+      ctx.lineWidth=.6;
+      for(let i=0;i<visible.length;i++){
+        for(let j=i+1;j<visible.length;j++){
+          const dx=visible[i].x-visible[j].x, dy=visible[i].y-visible[j].y;
+          const d=Math.sqrt(dx*dx+dy*dy);
+          if(d<90){
+            ctx.beginPath();
+            ctx.moveTo(visible[i].x,visible[i].y);
+            ctx.lineTo(visible[j].x,visible[j].y);
+            ctx.stroke();
+          }
+        }
+      }
+    }
+    if(t<3400) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  addEventListener('resize', size);
+
+  setTimeout(()=> $('#loader-text').classList.add('show'), 1800);
+
+  const totalTime = reduceMotion ? 800 : 4200;
+  setTimeout(()=>{
+    $('#loader').classList.add('fade-out');
+    setTimeout(()=> $('#loader').style.display='none', 1500);
+  }, totalTime);
+})();
+
+/* ============================================================
+   1. HERO STARFIELD + SATELLITE
+   ============================================================ */
+(function hero(){
+  const canvas = $('#hero-canvas');
+  const ctx = canvas.getContext('2d');
+  const satCanvas = $('#satellite-canvas');
+  const sctx = satCanvas.getContext('2d');
+  let w,h;
+  function size(){
+    w = canvas.width = satCanvas.width = innerWidth;
+    h = canvas.height = satCanvas.height = innerHeight;
+  }
+  size();
+  addEventListener('resize', size);
+
+  const stars = Array.from({length:180},()=>({
+    x:Math.random(), y:Math.random(),
+    r:Math.random()*1.3+.3,
+    tw:Math.random()*Math.PI*2,
+    speed:Math.random()*.02+.005
+  }));
+
+  let mx=0.5,my=0.5;
+  addEventListener('mousemove', e=>{
+    mx = e.clientX/innerWidth; my = e.clientY/innerHeight;
+  });
+
+  function drawStars(ts){
+    ctx.clearRect(0,0,w,h);
+    const px = (mx-0.5)*14, py=(my-0.5)*14;
+    stars.forEach(s=>{
+      const tw = Math.sin(ts*0.001*s.speed*10 + s.tw)*0.4+0.6;
+      ctx.beginPath();
+      ctx.arc(s.x*w - px, s.y*h - py, s.r, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(245,243,238,${tw})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(drawStars);
+  }
+  requestAnimationFrame(drawStars);
+
+  // satellite: crosses every ~25s
+  let satStart = performance.now() + 2000;
+  const satDuration = 24000;
+  function drawSat(ts){
+    sctx.clearRect(0,0,w,h);
+    let t = ((ts - satStart) % satDuration) / satDuration;
+    if(t<0) t += 1;
+    if(t < 0.55){
+      const p = t/0.55;
+      const x = lerp(-40, w+40, p);
+      const y = lerp(h*0.18, h*0.32, p);
+      sctx.save();
+      sctx.translate(x,y);
+      sctx.rotate(0.15);
+      sctx.fillStyle = 'rgba(245,243,238,0.85)';
+      sctx.fillRect(-1.5,-6,3,12);
+      sctx.fillStyle='rgba(226,200,143,0.6)';
+      sctx.fillRect(-8,-2,6,4);
+      sctx.fillRect(2,-2,6,4);
+      // trail
+      const grad = sctx.createLinearGradient(-30,0,0,0);
+      grad.addColorStop(0,'rgba(245,243,238,0)');
+      grad.addColorStop(1,'rgba(245,243,238,0.4)');
+      sctx.fillStyle=grad;
+      sctx.fillRect(-30,-.5,30,1);
+      sctx.restore();
+    }
+    requestAnimationFrame(drawSat);
+  }
+  requestAnimationFrame(drawSat);
+})();
+
+/* ============================================================
+   HERO BUTTONS
+   ============================================================ */
+$('#beginBtn').addEventListener('click', ()=>{
+  $('#transition-zone').scrollIntoView({behavior:'smooth'});
+});
+
+let ambienceOpen = false;
+$('#ambienceBtn').addEventListener('click', (e)=>{
+  ambienceOpen = !ambienceOpen;
+  $('#ambience-panel').classList.toggle('open', ambienceOpen);
+});
+$$('#ambience-panel button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    $$('#ambience-panel button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    // No actual audio files bundled — this is a silent, honest stub.
+    // (Kept deliberately silent per spec default; wire real <audio> sources here if desired.)
+  });
+});
+
+/* ============================================================
+   2. SCROLL TRANSITION CANVAS — stars fading, satellite fading,
+      as user scrolls through the transition zone
+   ============================================================ */
+(function transition(){
+  const canvas = $('#transition-canvas');
+  const ctx = canvas.getContext('2d');
+  const zone = $('#transition-zone');
+  let w,h;
+  function size(){ w=canvas.width=innerWidth; h=canvas.height=innerHeight; }
+  size(); addEventListener('resize', size);
+
+  const stars = Array.from({length:120},()=>({
+    x:Math.random(), y:Math.random(), r:Math.random()*1.2+.3
+  }));
+
+  function progress(){
+    const rect = zone.getBoundingClientRect();
+    const total = zone.offsetHeight - innerHeight;
+    const scrolled = -rect.top;
+    return clamp(scrolled/total, 0, 1);
+  }
+
+  function render(){
+    const p = progress();
+    ctx.clearRect(0,0,w,h);
+    const starAlpha = clamp(1 - p*2.2, 0, 1);
+    if(starAlpha>0){
+      stars.forEach(s=>{
+        ctx.beginPath();
+        ctx.arc(s.x*w, s.y*h, s.r, 0, Math.PI*2);
+        ctx.fillStyle = `rgba(245,243,238,${starAlpha*0.9})`;
+        ctx.fill();
+      });
+    }
+    // satellite fading out early
+    const satAlpha = clamp(1-p*4, 0, 1);
+    if(satAlpha>0){
+      ctx.save();
+      ctx.globalAlpha = satAlpha;
+      ctx.translate(w*0.7, h*0.25);
+      ctx.fillStyle='rgba(245,243,238,0.8)';
+      ctx.fillRect(-1.5,-6,3,12);
+      ctx.restore();
+    }
+    requestAnimationFrame(render);
+  }
+  requestAnimationFrame(render);
+})();
+
+/* ============================================================
+   PROGRESS BAR + RETURN TO SKY + PAPER-MODE COLOR SWAP
+   ============================================================ */
+(function chrome(){
+  const track = $('#progress-track');
+  const fill = $('#progress-fill');
+  const returnBtn = $('#return-to-sky');
+  const hero = $('#hero');
+
+  function update(){
+    const scrollTop = window.scrollY;
+    const docH = document.documentElement.scrollHeight - innerHeight;
+    const pct = clamp(scrollTop/docH,0,1)*100;
+    fill.style.height = pct+'%';
+
+    const heroH = hero.offsetHeight;
+    track.classList.toggle('visible', scrollTop > heroH*0.6);
+    returnBtn.classList.toggle('visible', scrollTop > heroH*1.4);
+
+    // are we over a paper (light) section?
+    const midY = innerHeight*0.5;
+    const el = document.elementFromPoint(innerWidth-40, midY);
+    const onPaper = el && (el.closest('.paper-section') || el.closest('.garden-section') || el.closest('.notes-section') || el.closest('.final-section'));
+    track.classList.toggle('on-paper', !!onPaper);
+    returnBtn.classList.toggle('on-paper', !!onPaper);
+  }
+  addEventListener('scroll', update, {passive:true});
+  update();
+
+  returnBtn.addEventListener('click', ()=>{
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+})();
+
+/* ============================================================
+   GENERIC IN-VIEW OBSERVER
+   ============================================================ */
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      entry.target.classList.add('in-view');
+    }
+  });
+}, {threshold:0.25});
+
+$$('.beginning-inner, .timeline-node, .chapter-item, .polaroid, .lt-icon').forEach(el=>io.observe(el));
+
+/* ============================================================
+   7. LETTERS
+   ============================================================ */
+(function letters(){
+  const letters = [
+    {title:'The Day I Met You', body:"I don't remember trying to memorize that day, and yet I have. Not the big things — I couldn't tell you what either of us was wearing. Just the small ones. The way a conversation that should have ended in ten minutes somehow didn't. I didn't know yet that I was going to spend a year building my life around the sound of you answering the phone."},
+    {title:'The Haunted House', body:"It was built to frighten people, and for a few minutes it did its job. But I remember the grip of your hand more clearly than anything the place was trying to scare us with. Somehow, in a building designed to make people afraid, I found the safest place my heart had ever been. I think about that more than you'd guess."},
+    {title:'Two Minutes', body:"You didn't have to come. The bus was leaving either way, and two minutes was never going to be enough time for anything that mattered. You came anyway. I remember pretending I wasn't watching the clock, and I remember that you almost cried after I left, and I remember thinking that if two minutes could hold that much, I didn't know what to call what we had — but it wasn't small."},
+    {title:'CSMT', body:"Stations are built for people passing through, not for people trying to stay a little longer. We stood there anyway, past the point where either of us could pretend it was casual, in the middle of a hundred strangers who had somewhere to be. Neither of us wanted to be the one to end it first. I don't think either of us was, really. I think the platform just eventually made the decision for us."},
+    {title:'The Things I Never Told You', body:"I spent days on that website once — renaming a hundred and twenty-six photographs one by one, so that when you opened each one, it would tell you something instead of just being a filename. I taught you how to find it over a phone call because I wanted to watch — or hear — the moment you understood what it was. You told me afterward that no one had ever made something with their own hands just for you. I never told you what it meant to hear that. I'm telling you now, even if only to myself."},
+    {title:"The Person I'm Trying to Become", body:"There are still moments when I reach for my phone because something happened that I know would have made you laugh. The thought lasts a second before reality quietly reminds me that some habits outlive relationships. I smile anyway. I'm not writing this to tell you I'm stuck — I'm not. I'm writing it because I'd rather grow honestly than pretend the growing didn't come from somewhere. You were part of where it came from. That's allowed to be true without asking anything of you."},
+    {title:'Until Then', body:"I don't know what tomorrow looks like, and I've stopped needing to. Waiting, to me, doesn't mean standing still — it means living honestly, becoming someone I'd be glad to run into, and leaving a little room in case the timing is ever kind. If it never is, I will still be glad you existed in the years you did. Loving you was never the difficult part. Learning how to love you by letting go of the wheel — that was the lesson. Until then."}
+  ];
+  let current = 0;
+  let opened = false;
+
+  const envelope = $('#envelope');
+  const letterPaper = $('#letter-paper');
+  const letterTitle = $('#letter-title');
+  const letterBody = $('#letter-body');
+  const letterNav = $('#letter-nav');
+  const prevBtn = $('#letter-prev');
+  const nextBtn = $('#letter-next');
+  const progress = $('#letter-progress');
+  const envHint = $('#env-hint');
+
+  const sectionIO = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        $('.letters-heading').classList.add('in-view');
+        $('#envelope-wrap').classList.add('in-view');
+      }
+    });
+  },{threshold:0.3});
+  sectionIO.observe($('.letters-section'));
+
+  function renderLetter(index, animate=true){
+    const L = letters[index];
+    letterTitle.textContent = L.title;
+    letterBody.innerHTML = '';
+    const words = L.body.split(' ');
+    words.forEach((w,i)=>{
+      const span = document.createElement('span');
+      span.className='word';
+      span.textContent = w + (i<words.length-1?' ':'');
+      letterBody.appendChild(span);
+    });
+    progress.textContent = `Letter ${index+1} of ${letters.length}`;
+    prevBtn.disabled = index===0;
+    nextBtn.disabled = index===letters.length-1;
+
+    if(animate){
+      const wordEls = $$('.word', letterBody);
+      wordEls.forEach((w,i)=>{
+        setTimeout(()=> w.classList.add('shown'), reduceMotion?0:i*55);
+      });
+    } else {
+      $$('.word', letterBody).forEach(w=>w.classList.add('shown'));
+    }
+  }
+
+  function openEnvelope(){
+    if(opened) return;
+    opened = true;
+    envelope.classList.add('open');
+    envHint.style.opacity=0;
+    setTimeout(()=>{
+      letterPaper.classList.add('visible');
+      letterNav.classList.add('visible');
+      renderLetter(current);
+    }, 700);
+  }
+
+  envelope.addEventListener('click', openEnvelope);
+
+  prevBtn.addEventListener('click', ()=>{
+    if(current>0){ current--; renderLetter(current); }
+  });
+  nextBtn.addEventListener('click', ()=>{
+    if(current<letters.length-1){ current++; renderLetter(current); }
+  });
+})();
+
+/* ============================================================
+   6. GALLERY LIGHTBOX
+   ============================================================ */
+(function gallery(){
+  const lightbox = $('#lightbox');
+  const photo = $('#lightbox-photo');
+  const caption = $('#lightbox-caption');
+
+  $$('.polaroid-field .polaroid').forEach(p=>{
+    p.addEventListener('click', ()=>{
+      photo.textContent = $('.polaroid-photo', p).textContent;
+      caption.textContent = p.dataset.caption;
+      lightbox.classList.add('open');
+    });
+  });
+  $('#lightbox-close').addEventListener('click', ()=> lightbox.classList.remove('open'));
+  lightbox.addEventListener('click', (e)=>{ if(e.target===lightbox) lightbox.classList.remove('open'); });
+})();
+
+/* ============================================================
+   8. LITTLE THINGS MODAL
+   ============================================================ */
+(function littleThings(){
+  const modal = $('#lt-modal');
+  const icon = $('#lt-modal-icon');
+  const text = $('#lt-modal-text');
+
+  $$('.lt-icon').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      icon.textContent = el.textContent.trim();
+      text.textContent = el.dataset.text;
+      modal.classList.add('open');
+    });
+  });
+  modal.addEventListener('click', (e)=>{ if(e.target===modal) modal.classList.remove('open'); });
+})();
+
+/* ============================================================
+   9. NIGHT SKY — interactive stars + satellites -> memory cards
+   ============================================================ */
+(function nightSky(){
+  const section = $('#night-section');
+  const canvas = $('#night-canvas');
+  const ctx = canvas.getContext('2d');
+  let w,h;
+  function size(){ w=canvas.width=section.offsetWidth; h=canvas.height=section.offsetHeight; }
+  size(); addEventListener('resize', size);
+
+  const memories = [
+    {title:'The Phone Call', text:"I stayed on the line while you found the link, refreshed it, found it again. I wanted to hear the exact moment you understood what a hundred and twenty-six renamed photographs meant. You told me no one had ever made something with their own hands just for you."},
+    {title:'Two Minutes', text:"The bus was leaving either way. You came anyway, for two minutes that somehow held more than most conversations do."},
+    {title:'Quiet Evenings', text:'Not every memory is a story. Some are just quiet evenings that happened to have you in them.'}
+  ];
+
+  let mx=w/2, my=h/2;
+  section.addEventListener('mousemove', e=>{
+    const rect = section.getBoundingClientRect();
+    mx = e.clientX - rect.left; my = e.clientY - rect.top;
+  });
+
+  const stars = Array.from({length:140},()=>({
+    x:Math.random(), y:Math.random(), r:Math.random()*1.3+.3, tw:Math.random()*Math.PI*2
+  }));
+
+  const satellites = memories.map((m,i)=>({
+    angle: (i/memories.length)*Math.PI*2,
+    radius: 0.28 + i*0.06,
+    speed: 0.00018 + i*0.00004,
+    memory: m,
+    zooming:false,
+    zoomT:0
+  }));
+
+  let activeCard = null;
+  const card = $('#night-memory-card');
+
+  function drawSection(){
+    const inView = section.getBoundingClientRect().top < innerHeight && section.getBoundingClientRect().bottom > 0;
+    io2Visible = inView;
+  }
+  let io2Visible = false;
+  const headingIO = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{ if(e.isIntersecting) $('#night-heading').classList.add('in-view'); });
+  },{threshold:0.4});
+  headingIO.observe(section);
+
+  let hoveredSat = null;
+
+  canvas.addEventListener('click', (e)=>{
+    const rect = canvas.getBoundingClientRect();
+    const cx = e.clientX-rect.left, cy=e.clientY-rect.top;
+    satellites.forEach(s=>{
+      const sx = w/2 + Math.cos(s.angle)*s.radius*Math.min(w,h);
+      const sy = h/2 + Math.sin(s.angle)*s.radius*Math.min(w,h)*0.6;
+      const d = Math.hypot(cx-sx, cy-sy);
+      if(d<26 && !s.zooming){
+        s.zooming = true;
+        s.zoomT = 0;
+      }
+    });
+  });
+
+  function openCard(m){
+    $('#night-card-title').textContent = m.title;
+    $('#night-card-text').textContent = m.text;
+    card.classList.add('open');
+  }
+  $('#night-card-close').addEventListener('click', ()=>{
+    card.classList.remove('open');
+    satellites.forEach(s=>{ if(s.zooming){ s.zooming=false; s.zoomT=0; } });
+  });
+
+  let t=0;
+  function frame(){
+    t++;
+    ctx.clearRect(0,0,w,h);
+
+    // parallax offset from mouse
+    const px = (mx/w-0.5)*10, py=(my/h-0.5)*10;
+
+    stars.forEach(s=>{
+      const tw = Math.sin(t*0.02+s.tw)*0.35+0.65;
+      ctx.beginPath();
+      ctx.arc(s.x*w-px, s.y*h-py, s.r, 0, Math.PI*2);
+      ctx.fillStyle=`rgba(245,243,238,${tw})`;
+      ctx.fill();
+    });
+
+    satellites.forEach(s=>{
+      if(!s.zooming){
+        s.angle += s.speed;
+      } else {
+        s.zoomT = clamp(s.zoomT + 0.02, 0, 1);
+        if(s.zoomT>=1 && !s.opened){
+          s.opened = true;
+          openCard(s.memory);
+        }
+      }
+      const baseX = w/2 + Math.cos(s.angle)*s.radius*Math.min(w,h) - px*0.5;
+      const baseY = h/2 + Math.sin(s.angle)*s.radius*Math.min(w,h)*0.6 - py*0.5;
+
+      let x=baseX, y=baseY, scale=1, alpha=1;
+      if(s.zooming){
+        x = lerp(baseX, w/2, s.zoomT);
+        y = lerp(baseY, h/2, s.zoomT);
+        scale = lerp(1, 6, s.zoomT);
+        alpha = lerp(1, 0, clamp((s.zoomT-0.7)/0.3,0,1));
+      }
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(x,y);
+      ctx.scale(scale,scale);
+      ctx.fillStyle='rgba(226,200,143,0.9)';
+      ctx.fillRect(-2,-2,4,4);
+      ctx.strokeStyle='rgba(245,243,238,0.5)';
+      ctx.lineWidth=.6;
+      ctx.strokeRect(-5,-5,10,10);
+      ctx.restore();
+
+      if(s.opened && s.zoomT>=1 && !card.classList.contains('open')){
+        s.opened=false; s.zooming=false; s.zoomT=0;
+      }
+    });
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+
+/* ============================================================
+   10. GARDEN — scroll-driven bloom (SVG)
+   ============================================================ */
+(function garden(){
+  const svg = $('#garden-svg');
+  const section = $('#garden-section');
+  const caption = $('#garden-caption');
+  const NS = 'http://www.w3.org/2000/svg';
+
+  function el(tag, attrs){
+    const e = document.createElementNS(NS, tag);
+    for(const k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+
+  // ground
+  svg.appendChild(el('line',{x1:20,y1:340,x2:380,y2:340,stroke:'#a89568','stroke-width':2,'stroke-linecap':'round'}));
+
+  // droplet
+  const droplet = el('circle',{cx:200,cy:60,r:5,fill:'#c9a15f',opacity:0});
+  svg.appendChild(droplet);
+
+  // stem (path, stroke-dasharray trick for grow)
+  const stem = el('path',{d:'M200,340 C200,300 198,240 200,180',stroke:'#5b7052','stroke-width':4,fill:'none','stroke-linecap':'round'});
+  svg.appendChild(stem);
+  const stemLen = 170;
+  stem.style.strokeDasharray = stemLen;
+  stem.style.strokeDashoffset = stemLen;
+
+  // leaves
+  function leafPath(side){
+    const x = side==='l' ? -1 : 1;
+    return el('path',{
+      d:`M200,260 C${200+x*10},250 ${200+x*40},245 ${200+x*46},230 C${200+x*40},240 ${200+x*15},248 200,260 Z`,
+      fill:'#6a8459', opacity:0, transform:'scale(0)', style:'transform-origin:200px 255px'
+    });
+  }
+  const leafL = leafPath('l');
+  const leafR = leafPath('r');
+  svg.appendChild(leafL); svg.appendChild(leafR);
+
+  // flower group
+  const flowerG = el('g',{opacity:0, transform:'translate(200,180) scale(0)', style:'transform-origin:200px 180px'});
+  const petalColors = ['#e2c88f','#d9b877','#e2c88f','#d9b877','#efdcb5'];
+  for(let i=0;i<5;i++){
+    const angle = (i/5)*Math.PI*2;
+    const px = Math.cos(angle)*22, py=Math.sin(angle)*22;
+    const petal = el('ellipse',{cx:px,cy:py,rx:16,ry:22,fill:petalColors[i],transform:`rotate(${angle*180/Math.PI+90} ${px} ${py})`});
+    flowerG.appendChild(petal);
+  }
+  flowerG.appendChild(el('circle',{cx:0,cy:0,r:11,fill:'#c9a15f'}));
+  svg.appendChild(flowerG);
+
+  // second, smaller bloom — the garden expanding, not just one flower
+  const stem2 = el('path',{d:'M280,340 C280,315 279,290 280,265',stroke:'#5b7052','stroke-width':3,fill:'none','stroke-linecap':'round'});
+  svg.appendChild(stem2);
+  const stem2Len = 75;
+  stem2.style.strokeDasharray = stem2Len;
+  stem2.style.strokeDashoffset = stem2Len;
+
+  const flower2G = el('g',{opacity:0, transform:'translate(280,265) scale(0)', style:'transform-origin:280px 265px'});
+  const petal2Colors = ['#efdcb5','#e2c88f','#efdcb5','#e2c88f','#d9b877'];
+  for(let i=0;i<5;i++){
+    const angle = (i/5)*Math.PI*2;
+    const px = Math.cos(angle)*13, py=Math.sin(angle)*13;
+    const petal = el('ellipse',{cx:px,cy:py,rx:9,ry:13,fill:petal2Colors[i],transform:`rotate(${angle*180/Math.PI+90} ${px} ${py})`});
+    flower2G.appendChild(petal);
+  }
+  flower2G.appendChild(el('circle',{cx:0,cy:0,r:6,fill:'#c9a15f'}));
+  svg.appendChild(flower2G);
+
+  // floating particles
+  const particles = [];
+  for(let i=0;i<14;i++){
+    const p = el('circle',{
+      cx:170+Math.random()*60, cy:150+Math.random()*40, r:Math.random()*1.5+.5,
+      fill:'#e2c88f', opacity:0
+    });
+    svg.appendChild(p);
+    particles.push({el:p, baseX:parseFloat(p.getAttribute('cx')), baseY:parseFloat(p.getAttribute('cy')), phase:Math.random()*Math.PI*2});
+  }
+
+  let windT = 0;
+  function animateWind(){
+    windT += 0.01;
+    particles.forEach((pt,i)=>{
+      const x = pt.baseX + Math.sin(windT+pt.phase)*8;
+      const y = pt.baseY + Math.cos(windT*0.7+pt.phase)*6;
+      pt.el.setAttribute('cx', x);
+      pt.el.setAttribute('cy', y);
+    });
+    // gentle sway on flower once bloomed
+    if(flowerAlpha>0.9){
+      const sway = Math.sin(windT*0.6)*3;
+      flowerG.style.transform = `translate(200px,180px) rotate(${sway}deg) scale(${flowerScale})`;
+    }
+    requestAnimationFrame(animateWind);
+  }
+  requestAnimationFrame(animateWind);
+
+  let flowerAlpha=0, flowerScale=0;
+
+  function progress(){
+    const rect = section.getBoundingClientRect();
+    const total = section.offsetHeight - innerHeight;
+    const scrolled = -rect.top;
+    return clamp(scrolled/total, 0, 1);
+  }
+
+  function render(){
+    const p = progress();
+
+    // droplet falls 0 -> 0.12
+    const dp = clamp(p/0.12, 0, 1);
+    droplet.setAttribute('cy', lerp(20, 340, dp));
+    droplet.setAttribute('opacity', p<0.14 ? (1-clamp((p-0.10)/0.04,0,1)) : 0);
+
+    // stem grows 0.1 -> 0.45
+    const sp = clamp((p-0.1)/0.35, 0, 1);
+    stem.style.strokeDashoffset = stemLen*(1-sp);
+
+    // leaves appear 0.35 -> 0.55
+    const lp = clamp((p-0.35)/0.2, 0, 1);
+    leafL.setAttribute('opacity', lp);
+    leafR.setAttribute('opacity', lp);
+    leafL.style.transform = `scale(${lp})`;
+    leafR.style.transform = `scale(${lp})`;
+
+    // flower blooms 0.5 -> 0.8
+    const fp = clamp((p-0.5)/0.3, 0, 1);
+    flowerAlpha = fp; flowerScale = fp;
+    flowerG.setAttribute('opacity', fp);
+    if(fp<0.995){ flowerG.style.transform = `translate(200px,180px) scale(${fp})`; }
+
+    // particles fade in with flower
+    particles.forEach(pt=> pt.el.setAttribute('opacity', clamp(fp*0.8,0,0.8)));
+
+    // second, smaller bloom grows in after the first — the garden expanding, 0.78 -> 0.95
+    const s2p = clamp((p-0.78)/0.12, 0, 1);
+    stem2.style.strokeDashoffset = stem2Len*(1-s2p);
+    const f2p = clamp((p-0.85)/0.1, 0, 1);
+    flower2G.setAttribute('opacity', f2p);
+    if(f2p<0.995){ flower2G.style.transform = `translate(280px,265px) scale(${f2p})`; }
+
+    // caption appears once both blooms are visible
+    caption.classList.toggle('show', p>0.9);
+
+    requestAnimationFrame(render);
+  }
+  requestAnimationFrame(render);
+})();
+
+/* ============================================================
+   11. THINGS YOU NEVER KNEW — sequential notes
+   ============================================================ */
+(function notes(){
+  const section = $('.notes-section');
+  const notes = $$('.note');
+  let started = false;
+
+  const obs = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting && !started){
+        started = true;
+        sequence();
+      }
+    });
+  },{threshold:0.5});
+  obs.observe(section);
+
+  function sequence(){
+    let i=0;
+    function showNext(){
+      if(i>0) notes[i-1].classList.remove('show');
+      if(i>=notes.length) return;
+      notes[i].classList.add('show');
+      i++;
+      setTimeout(showNext, 2600);
+    }
+    showNext();
+  }
+})();
+
+/* ============================================================
+   12. UNTIL THEN — final sequence + open ending
+   ============================================================ */
+(function finale(){
+  const section = $('#final-section');
+  const preContainer = $('#final-lines-pre');
+  const postContainer = $('#final-lines-post');
+  const cursor = $('#final-cursor');
+
+  // Lines shown automatically on scroll-into-view.
+  const preLines = [
+    "We met when we were still becoming ourselves.",
+    "Maybe that was always the point.",
+    "Some people come into our lives to change us.",
+    "You changed mine."
+  ];
+
+  // Lines revealed one at a time after the cursor is clicked.
+  const postLines = [
+    "Wherever life takes you, I hope it's gentle.",
+    "And if, years from now, our paths happen to cross again —",
+    "I hope we don't recognize each other by our faces.",
+    "I hope we recognize each other by our peace.",
+    {text:"Until then... I'll keep becoming the man I once promised I'd be.", emphasis:true}
+  ];
+
+  let played = false;
+  const obs = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting && !played){
+        played = true;
+        runPre();
+      }
+    });
+  },{threshold:0.6});
+  obs.observe(section);
+
+  function runPre(){
+    let delay = 500;
+    preLines.forEach((text)=>{
+      const div = document.createElement('div');
+      div.className = 'final-line';
+      div.textContent = text;
+      preContainer.appendChild(div);
+      setTimeout(()=> div.classList.add('show'), delay);
+      delay += 2200;
+    });
+    setTimeout(()=> cursor.classList.add('show'), delay + 800);
+  }
+
+  let revealed = false;
+  cursor.addEventListener('click', ()=>{
+    if(revealed) return;
+    revealed = true;
+
+    let delay = 300;
+    postLines.forEach((line)=>{
+      const isEmphasis = typeof line === 'object';
+      const text = isEmphasis ? line.text : line;
+      const div = document.createElement('div');
+      div.className = 'hidden-line' + (isEmphasis ? ' emphasis' : '');
+      div.textContent = text;
+      postContainer.appendChild(div);
+      setTimeout(()=> div.classList.add('show'), delay);
+      delay += isEmphasis ? 2600 : 2000;
+    });
+
+    setTimeout(()=>{
+      cursor.style.transition = 'opacity 1.2s';
+      cursor.style.opacity = '0';
+    }, delay + 400);
+  });
+})();
+
+</script>
+</body>
+</html>
